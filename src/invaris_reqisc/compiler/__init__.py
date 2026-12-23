@@ -21,9 +21,12 @@ from invaris_reqisc.compiler.passes import (
 )
 from invaris_reqisc.compiler.pipeline import Pipeline, PipelineResult
 from invaris_reqisc.compiler.routing import (
+    RoutingConfig,
     RoutingPlan,
     RoutingResult,
     Topology,
+    bidirectional_mirroring_sabre_route,
+    degree_based_initial_mapping,
     mirroring_sabre_route,
 )
 from invaris_reqisc.compiler.synthesis import (
@@ -48,6 +51,7 @@ __all__ = [
     "Pipeline",
     "PipelineResult",
     "ProgramAwareTemplatePass",
+    "RoutingConfig",
     "RoutingPlan",
     "RoutingResult",
     "SU4AwareRoutingPass",
@@ -57,8 +61,10 @@ __all__ = [
     "ThreeQubitPattern",
     "Topology",
     "analyze_hierarchical_synthesis",
+    "bidirectional_mirroring_sabre_route",
     "analyze_three_qubit_templates",
     "cnot_lower_bound",
+    "degree_based_initial_mapping",
     "distinct_coordinates",
     "fuse_adjacent_same_pair",
     "mirror_near_identity_gates",

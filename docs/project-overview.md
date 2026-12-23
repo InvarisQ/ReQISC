@@ -14,4 +14,4 @@ The project gives researchers and maintainers a clean place to separate mathemat
 
 ## Current status
 
-The repository currently provides tested canonical-gate mathematics, gate-scheme planning, compiler analysis, greedy routing, examples, and documentation. Numerical approximate synthesis, device calibration, and backend integrations are planned work.
+The repository currently provides tested canonical-gate mathematics, full KAK decomposition, gate-scheme and device-frame planning, compiler analysis, mirroring-SABRE routing, a deterministic benchmark harness, examples, and documentation. Numerical approximate synthesis, device calibration, and backend integrations are planned work.

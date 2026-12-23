@@ -16,12 +16,12 @@ implementation contained here.
 
 | Research component | Repository status |
 | --- | --- |
-| Canonical decomposition and Weyl chamber | Implemented for coordinate extraction and canonicalization. Local one-qubit KAK factors are not recovered. |
-| Optimal-time gate scheme | Implemented in the canonical coupling frame, including duration selection and no-detuning/equal-amplitude drive solving. Device-frame local corrections and calibration are planned. |
+| Canonical decomposition and Weyl chamber | Implemented coordinate extraction, canonicalization, and full KAK decomposition with SU(2) local-factor recovery and reconstruction checks. |
+| Optimal-time gate scheme | Implemented duration selection and no-detuning/equal-amplitude drive solving, general coupling-tensor canonicalization, device-frame drive vectors, static-field subtraction, and surrounding local corrections. Calibrated pulse execution is planned. |
 | Near-identity gate mirroring | Implemented coordinate transformation and mapping-absorption metadata. |
 | Program-aware template synthesis | Implemented three-qubit pattern extraction, reuse counting, and distinct-coordinate accounting. Numerical template synthesis is planned. |
 | Hierarchical synthesis | Implemented same-pair fusion, width-three partitioning, compactness scoring, and resource-bound accounting. Numerical approximate synthesis is planned. |
-| Mirroring-SABRE routing | Implemented bounded greedy routing with front-layer distance scoring and last-mapped SWAP absorption. Full SABRE lookahead, decay, and bidirectional search are planned. |
+| Mirroring-SABRE routing | Implemented front/extended-layer scoring, decay penalties, last-mapped SWAP absorption, explicit non-absorbed SWAP emission, degree-based initial mapping, and bidirectional refinement. Optimal routing is not claimed. |
 | Hardware evaluation | Not reproduced. Repository durations are model estimates, not measured device results. |
 
 ## Additional background

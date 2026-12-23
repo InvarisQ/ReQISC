@@ -19,6 +19,9 @@ examples:
 	python examples/compiler_pipeline_demo.py
 	python examples/benchmark_stub.py
 	python examples/gate_scheme_demo.py
+	python examples/kak_decomposition_demo.py
+	python examples/device_frame_demo.py
+	python examples/benchmark_harness_demo.py
 
 build:
 	python -m build

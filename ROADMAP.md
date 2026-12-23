@@ -21,7 +21,7 @@ Status: initial implementation present.
 - Mirror coordinate utilities.
 - Basic invariant checks.
 
-Status: Weyl-coordinate extraction and canonicalization implemented; local KAK factor recovery remains planned.
+Status: Weyl-coordinate extraction, canonicalization, and full KAK decomposition with local-factor recovery implemented.
 
 ## Phase 2: Hardware profile abstractions
 
@@ -31,7 +31,7 @@ Status: Weyl-coordinate extraction and canonicalization implemented; local KAK f
 - Validation for finite coupling parameters.
 - Contributor guide for new profile examples.
 
-Status: coupling normal forms and optimal-time gate-scheme planning implemented in the canonical frame; no calibrated hardware backend exists.
+Status: coupling normal forms, general coupling-tensor canonicalization, optimal-time gate-scheme planning, device-frame drive vectors, and local corrections implemented; no calibrated hardware backend exists.
 
 ## Phase 3: Compiler pass interfaces
 
@@ -42,7 +42,7 @@ Status: coupling normal forms and optimal-time gate-scheme planning implemented 
 - SU(4)-aware routing interface.
 - Structured pass notes and output records.
 
-Status: template-pattern extraction, same-pair fusion, partitioning, compactness scoring, and greedy SWAP-absorbing routing implemented; numerical approximate synthesis and full SABRE machinery remain planned.
+Status: template-pattern extraction, same-pair fusion, partitioning, compactness scoring, and mirroring-SABRE routing with decay, extended-set lookahead, absorption, degree-based mapping, and bidirectional refinement implemented; numerical approximate synthesis remains planned.
 
 ## Phase 4: Benchmark scaffolding
 
@@ -52,7 +52,7 @@ Status: template-pattern extraction, same-pair fusion, partitioning, compactness
 - Example circuit placeholders.
 - Reproducibility metadata.
 
-Status: circuit-derived metrics and manifest loading present; no benchmark result claims are included.
+Status: circuit-derived metrics, deterministic benchmark harness, and manifest loading present; results are software-model comparisons, not hardware evidence.
 
 ## Phase 5: Optional ecosystem integrations
 

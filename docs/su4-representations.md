@@ -14,11 +14,12 @@ The package represents a two-qubit operation by its canonical Weyl coordinate
 - Extraction of the Weyl coordinate from an arbitrary 4x4 two-qubit unitary
   through the magic-basis invariant.
 - Local-equivalence comparison by extracted coordinate.
+- Full KAK decomposition into SU(2) local factors, a canonical gate, and a global phase, including degenerate chamber boundaries.
 - Named coordinates for identity, CNOT/CZ, iSWAP, square-root iSWAP, SWAP,
   square-root SWAP, and the B gate.
 
 ## Limitations
 
-Coordinate extraction does not recover the surrounding local one-qubit KAK
-factors. A complete decomposition that returns those factors, with stable
-handling of degenerate chamber boundaries, remains planned work.
+Local factors are not unique at degenerate chamber boundaries. The returned
+factors are one valid SU(2) representative set, verified by reconstruction
+against the input unitary.

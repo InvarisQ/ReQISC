@@ -10,7 +10,7 @@ A benchmark should identify workload, hardware profile, compiler configuration, 
 
 ## Metrics
 
-Current metrics include two-qubit gate count, two-qubit depth, pulse-duration estimate, and distinct SU(4) count.
+Current metrics include two-qubit gate count, two-qubit depth, pulse-duration estimate, distinct SU(4) count, inserted/absorbed SWAP counts, template-pattern counts, and hierarchical candidate-block counts. The deterministic harness compares greedy and bidirectional routing on seeded random-pair, QFT-like, and layered circuits over line, ring, and grid topologies.
 
 ## No unsupported claims
 

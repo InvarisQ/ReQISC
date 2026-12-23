@@ -8,11 +8,14 @@ from invaris_reqisc.compiler import (
     HierarchicalSynthesisPass,
     Pipeline,
     ProgramAwareTemplatePass,
+    RoutingConfig,
     SU4AwareRoutingPass,
     Topology,
     analyze_hierarchical_synthesis,
     analyze_three_qubit_templates,
+    bidirectional_mirroring_sabre_route,
     cnot_lower_bound,
+    degree_based_initial_mapping,
     fuse_adjacent_same_pair,
     mirroring_sabre_route,
     su4_lower_bound,
@@ -100,3 +103,31 @@ def test_metrics_from_circuit_uses_model_duration() -> None:
     assert metrics.depth_2q == 2
     assert metrics.distinct_su4_count == 1
     assert metrics.pulse_duration_estimate == pytest.approx(math.pi)
+
+
+def test_routing_emits_nonabsorbed_swaps() -> None:
+    gates = (gate("far", (0, 3)),)
+    result = mirroring_sabre_route(gates, Topology([(0, 1), (1, 2), (2, 3)]))
+    assert result.swap_overhead == len(result.inserted_swaps)
+    assert sum(1 for item in result.gates if item.name == "swap") == result.swap_overhead
+    assert result.gates[-1].name == "far"
+
+
+def test_bidirectional_routing_not_worse_than_greedy_on_seeded_case() -> None:
+    import random
+
+    generator = random.Random(3)
+    gates = tuple(gate(f"g{index}", tuple(generator.sample(range(8), 2))) for index in range(60))
+    topology = Topology([(qubit, qubit + 1) for qubit in range(7)])
+    greedy = mirroring_sabre_route(gates, topology)
+    bidirectional = bidirectional_mirroring_sabre_route(
+        gates, topology, iterations=4, config=RoutingConfig(decay_rate=0.001)
+    )
+    assert bidirectional.swap_overhead <= greedy.swap_overhead
+
+
+def test_degree_based_initial_mapping_is_bijection() -> None:
+    gates = (gate("a", (0, 1)), gate("b", (0, 2)), gate("c", (0, 3)))
+    mapping = degree_based_initial_mapping(gates, Topology([(0, 1), (1, 2), (2, 3)]))
+    assert set(mapping) == {0, 1, 2, 3}
+    assert len(set(mapping.values())) == 4
