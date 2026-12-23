@@ -1,16 +1,27 @@
-"""Small invariant checks for coordinate scaffolds."""
+"""Invariant checks for Weyl-chamber coordinates."""
 
 from __future__ import annotations
 
-from invaris_reqisc.constants import CANONICAL_REGION_UPPER_BOUND
+import math
 
 
-def validate_weyl_ordering(x: float, y: float, z: float) -> bool:
-    """Return whether coordinates fit a simple closed Weyl-chamber scaffold.
+def validate_weyl_ordering(x: float, y: float, z: float, *, tolerance: float = 1e-12) -> bool:
+    """Return whether coordinates lie in the Weyl chamber.
 
-    This helper is deliberately conservative and should not be interpreted as a
-    full canonicalization algorithm. It checks the common ordering
-    ``0 <= z <= y <= x <= 1/2`` used by project examples.
+    The convention used throughout the package is
+
+    ``pi/4 >= x >= y >= abs(z)``, with ``z >= 0`` on the ``x = pi/4`` face.
+    The boundary condition removes the remaining duplication on that face.
     """
 
-    return 0.0 <= z <= y <= x <= CANONICAL_REGION_UPPER_BOUND
+    if tolerance < 0:
+        raise ValueError("tolerance must be nonnegative")
+    if not all(math.isfinite(value) for value in (x, y, z)):
+        return False
+    if x > math.pi / 4.0 + tolerance:
+        return False
+    if x + tolerance < y or y + tolerance < abs(z):
+        return False
+    if y < -tolerance:
+        return False
+    return not (abs(x - math.pi / 4.0) <= tolerance and z < -tolerance)

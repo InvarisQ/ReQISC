@@ -21,7 +21,7 @@ Status: initial implementation present.
 - Mirror coordinate utilities.
 - Basic invariant checks.
 
-Status: partial implementation present; full KAK/canonical decomposition is not implemented.
+Status: Weyl-coordinate extraction and canonicalization implemented; local KAK factor recovery remains planned.
 
 ## Phase 2: Hardware profile abstractions
 
@@ -31,7 +31,7 @@ Status: partial implementation present; full KAK/canonical decomposition is not 
 - Validation for finite coupling parameters.
 - Contributor guide for new profile examples.
 
-Status: dataclasses and example manifests present; no calibrated hardware backend exists.
+Status: coupling normal forms and optimal-time gate-scheme planning implemented in the canonical frame; no calibrated hardware backend exists.
 
 ## Phase 3: Compiler pass interfaces
 
@@ -42,7 +42,7 @@ Status: dataclasses and example manifests present; no calibrated hardware backen
 - SU(4)-aware routing interface.
 - Structured pass notes and output records.
 
-Status: scaffold present; optimization algorithms are future work.
+Status: template-pattern extraction, same-pair fusion, partitioning, compactness scoring, and greedy SWAP-absorbing routing implemented; numerical approximate synthesis and full SABRE machinery remain planned.
 
 ## Phase 4: Benchmark scaffolding
 
@@ -52,7 +52,7 @@ Status: scaffold present; optimization algorithms are future work.
 - Example circuit placeholders.
 - Reproducibility metadata.
 
-Status: metrics and manifest loading present; no benchmark result claims are included.
+Status: circuit-derived metrics and manifest loading present; no benchmark result claims are included.
 
 ## Phase 5: Optional ecosystem integrations
 

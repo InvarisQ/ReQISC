@@ -6,7 +6,7 @@ A reusable abstraction for a two-qubit or workflow-level operation whose represe
 
 ## Two-qubit operation
 
-An operation acting on two qubits. This repository currently models such operations through coordinate records rather than full matrices.
+An operation acting on two qubits. This repository models such operations through Weyl coordinates and can construct or analyze their canonical matrices.
 
 ## SU(4)-native representation
 
@@ -18,7 +18,7 @@ A three-coordinate abstraction used to describe nonlocal equivalence classes of 
 
 ## Coupling Hamiltonian
 
-A simplified record of `XX`, `YY`, and `ZZ` coupling strengths used for hardware-profile scaffolding.
+A record of `XX`, `YY`, and `ZZ` coupling coefficients used for hardware profiles and gate-scheme planning.
 
 ## Calibration-aware workflow
 

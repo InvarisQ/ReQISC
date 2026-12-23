@@ -11,11 +11,12 @@ from invaris_reqisc.validation.numerical import ensure_nonnegative_float
 
 @dataclass(frozen=True)
 class SU4GateRecord:
-    """Record for an SU(4)-native two-qubit operation scaffold.
+    """Record for an SU(4)-native two-qubit operation.
 
     The record combines a name, a Weyl-coordinate abstraction, and arbitrary
-    metadata. It is meant for structured workflow data, not for storing full
-    unitary matrices or calibrated pulse definitions.
+    metadata. It is meant for structured workflow data.  Use
+    :func:`invaris_reqisc.gates.canonical.canonical_gate_matrix` when the
+    canonical-gate matrix itself is required.
     """
 
     name: str

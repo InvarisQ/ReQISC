@@ -1,15 +1,23 @@
 # Compiler Pipeline
 
-The compiler pipeline applies passes sequentially and records structured outputs. The current implementation is intentionally modest: each placeholder pass marks its scaffold status and returns notes explaining that no optimization has been performed.
+The pipeline applies three passes to a sequence of `CanonicalGate` records:
 
-## Intended pass structure
+1. **Program-aware template analysis** partitions the circuit into
+   three-qubit blocks, extracts repeated patterns up to qubit relabeling, and
+   reports reuse and distinct-coordinate counts.
+2. **Hierarchical synthesis analysis** fuses adjacent same-pair SU(4)
+   operations by explicit matrix multiplication, partitions the fused circuit
+   at width three, scores partition compactness, and marks blocks above the
+   synthesis threshold.
+3. **SU(4)-aware routing** maps the circuit onto a coupling topology with
+   greedy front-layer distance scoring. A SWAP that can be absorbed into the
+   last mapped gate on the same physical pair updates that gate's coordinate
+   instead of adding a separate two-qubit operation.
 
-Future passes should accept a typed or structured state, validate required inputs, perform one narrow transformation or analysis, and emit a `PassOutput` with notes and reproducibility-relevant metadata.
+## Scope limits
 
-## Current scaffold
-
-The repository includes `ProgramAwareTemplatePass`, `HierarchicalSynthesisPass`, and `SU4AwareRoutingPass`. These establish interface shape only.
-
-## Planned implementation stages
-
-Future work should add proposed state schemas, input fixtures, reference tests, pass-specific documentation, and benchmark manifests before claiming compiler improvements.
+Numerical approximate synthesis of three-qubit blocks is not implemented;
+candidate blocks are reported for a future synthesis backend. Routing is a
+bounded greedy implementation and does not reproduce the full SABRE
+lookahead, decay, or bidirectional-search machinery. Pass notes state these
+limits in every result.

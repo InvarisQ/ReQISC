@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "If you use Invaris Quantum ReQISC in research software, please cite the project software and any external research sources separately."
 title: "Invaris Quantum ReQISC"
-version: "0.1.0"
-date-released: "2026-07-09"
+version: "0.2.0"
+date-released: "2026-12-23"
 license: "Apache-2.0"
-repository-code: "https://github.com/OWNER/invaris-quantum-reqisc"
-url: "https://OWNER.github.io/invaris-quantum-reqisc"
+repository-code: "https://github.com/InvarisQ/ReQISC"
+url: "http://qisc.invarisquantum.com"
 authors:
   - family-names: "Invaris Quantum Maintainers"
 keywords:
@@ -14,3 +14,22 @@ keywords:
   - reconfigurable-instruction-set
   - scientific-software
   - benchmarking
+references:
+  - type: article
+    title: "Reconfigurable Quantum Instruction Set Computers for High Performance Attainable on Hardware"
+    authors:
+      - family-names: "Yang"
+        given-names: "Zhaohui"
+      - family-names: "Ding"
+        given-names: "Dawei"
+      - family-names: "Ye"
+        given-names: "Qi"
+      - family-names: "Huang"
+        given-names: "Cupjin"
+      - family-names: "Chen"
+        given-names: "Jianxin"
+      - family-names: "Xie"
+        given-names: "Yuan"
+    year: 2026
+    doi: "10.48550/arXiv.2511.06746"
+    url: "https://arxiv.org/abs/2511.06746"

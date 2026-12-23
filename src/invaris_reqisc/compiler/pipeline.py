@@ -1,16 +1,17 @@
-"""Sequential compiler-pipeline scaffold."""
+"""Sequential compiler pipeline."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any
 
 from invaris_reqisc.compiler.passes import CompilerPass, PassOutput
 
 
 @dataclass(frozen=True)
 class PipelineResult:
-    """Result from running a compiler pipeline scaffold."""
+    """Result from running a compiler pipeline."""
 
     final_state: dict[str, Any]
     pass_outputs: tuple[PassOutput, ...] = field(default_factory=tuple)

@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from invaris_reqisc.hardware.hamiltonian import CouplingHamiltonian
 
 
 @dataclass(frozen=True)
 class HardwareProfile:
-    """Minimal hardware profile used by compiler and benchmark scaffolds."""
+    """Hardware profile used by compiler and benchmark records."""
 
     name: str
     coupling: CouplingHamiltonian

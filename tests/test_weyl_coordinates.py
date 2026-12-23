@@ -23,3 +23,12 @@ def test_near_identity_threshold_validation() -> None:
     assert coord.is_near_identity(0.02)
     with pytest.raises(ValueError):
         coord.is_near_identity(-1.0)
+
+
+def test_weyl_chamber_boundary_condition() -> None:
+    import math
+
+    assert WeylCoordinate(math.pi / 4, 0.5, 0.2).is_in_weyl_chamber()
+    assert not WeylCoordinate(math.pi / 4, 0.5, -0.2).is_in_weyl_chamber()
+    assert WeylCoordinate(0.6, 0.3, -0.1).is_in_weyl_chamber()
+    assert not WeylCoordinate(0.9, 0.1, 0.0).is_in_weyl_chamber()
