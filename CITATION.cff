@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use Invaris Quantum ReQISC in research software, please cite the project software and any external research sources separately."
 title: "Invaris Quantum ReQISC"
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-12-23"
 license: "Apache-2.0"
 repository-code: "https://github.com/InvarisQ/ReQISC"

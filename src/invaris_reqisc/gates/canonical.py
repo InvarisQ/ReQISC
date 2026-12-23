@@ -6,9 +6,8 @@ lies in the Weyl chamber ``pi/4 >= x >= y >= abs(z)``; on the ``x = pi/4``
 face the representative with ``z >= 0`` is selected.
 
 Coordinate extraction uses the magic-basis invariant ``M = U_B^T U_B``.  Its
-eigenphases determine the nonlocal coordinate without requiring the local
-KAK factors.  Recovering those local factors is a separate operation and is
-not claimed by this module.
+eigenphases determine the nonlocal coordinate.  Full local-factor recovery is
+implemented separately in :mod:`invaris_reqisc.gates.kak`.
 """
 
 from __future__ import annotations

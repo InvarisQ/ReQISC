@@ -29,15 +29,16 @@ Invaris Quantum ReQISC exists to make that separation explicit. The repository d
 The current version is a tested research-software core, not a completed quantum compiler. It includes:
 
 - Weyl-chamber validation and canonicalization;
-- canonical SU(4) gate matrices and Weyl-coordinate extraction from arbitrary two-qubit unitaries;
+- canonical SU(4) gate matrices, Weyl-coordinate extraction, and full KAK decomposition with SU(2) local-factor recovery;
 - exact gate mirroring for near-identity coordinates, with logical-SWAP absorption metadata;
-- coupling-Hamiltonian normal forms and optimal-time gate-scheme planning across the no-detuning and equal-amplitude execution modes;
-- simulation of a solved gate scheme back to its execution coordinate;
+- coupling-Hamiltonian normal forms, general coupling-tensor canonicalization, and optimal-time gate-scheme planning across the no-detuning and equal-amplitude execution modes;
+- device-frame drive vectors and surrounding local corrections for general two-qubit Hamiltonians with static local fields;
+- simulation and reconstruction checks for canonical-frame and device-frame gate plans;
 - same-pair SU(4) fusion, three-qubit partitioning, compactness scoring, and resource-bound accounting;
 - repeated three-qubit pattern extraction for template-synthesis accounting;
-- greedy SU(4)-aware routing with last-mapped SWAP absorption;
+- SU(4)-aware mirroring-SABRE routing with decay, extended-set lookahead, last-mapped SWAP absorption, explicit non-absorbed SWAP emission, degree-based initial mapping, and bidirectional refinement;
 - circuit-derived count, depth, distinct-coordinate, and model-duration metrics;
-- benchmark manifest loading, runnable examples, documentation, governance files, issue templates, CI workflows, and a Netlify-ready website layer.
+- deterministic benchmark harness, manifest loading, runnable examples, documentation, governance files, issue templates, CI workflows, and a Netlify-ready website layer.
 
 ## What is currently implemented
 
@@ -102,10 +103,9 @@ print(result.final_state["routing_result"]["absorbed_swap_count"])
 
 The following areas are not represented as complete:
 
-- recovery of the local one-qubit KAK factors surrounding a canonical gate;
 - numerical approximate synthesis of three-qubit blocks;
-- device-specific pulse calibration and hardware-control execution;
-- the full SABRE lookahead, decay, and bidirectional-search machinery;
+- device-specific pulse calibration, constrained drive axes, and hardware-control execution;
+- optimal routing guarantees and validated comparisons with production SABRE implementations;
 - validated comparisons against established compilers;
 - backend adapters for Qiskit, BQSKit, TKET, Braket, CUDA-Q, or vendor systems;
 - experimental benchmark claims.
@@ -146,6 +146,9 @@ python examples/gate_mirroring_demo.py
 python examples/compiler_pipeline_demo.py
 python examples/benchmark_stub.py
 python examples/gate_scheme_demo.py
+python examples/kak_decomposition_demo.py
+python examples/device_frame_demo.py
+python examples/benchmark_harness_demo.py
 ```
 
 ## Repository structure
@@ -155,7 +158,7 @@ src/invaris_reqisc/       Python package
   gates/                  SU(4), Weyl-coordinate, canonical, and mirroring primitives
   hardware/               Coupling Hamiltonian and hardware profile abstractions
   compiler/               Circuit records, passes, synthesis analysis, templates, and routing
-  benchmarks/             Manifest loading, metrics, and report records
+  benchmarks/             Deterministic harness, manifest loading, metrics, and reports
   io/                     OpenQASM and JSON-schema placeholders
   validation/             Numerical and invariant validation helpers
 examples/                 Runnable examples for implemented components
@@ -203,7 +206,7 @@ print(compare_metrics(baseline, candidate))
 
 ## Benchmark philosophy
 
-Benchmark files in this repository are manifests and schema examples, not performance evidence. Any future benchmark report must identify the input program, hardware profile, pass configuration, software version, random seeds if applicable, execution environment, and whether results are simulated, analytical, or experimentally calibrated.
+Benchmark manifests are schema examples, and harness results are deterministic software-model comparisons, not hardware performance evidence. Any future benchmark report must identify the input program, hardware profile, pass configuration, software version, random seeds if applicable, execution environment, and whether results are simulated, analytical, or experimentally calibrated.
 
 No performance claim should be merged unless the supporting data and method are reproducible from repository artifacts or explicitly labeled as external evidence.
 

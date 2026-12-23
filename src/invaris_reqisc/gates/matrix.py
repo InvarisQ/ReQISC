@@ -331,8 +331,27 @@ def _real_jacobi_eigendecomposition(
     return eigenvalues_out, columns
 
 
-def symmetric_unitary_eigenvalues(matrix: Matrix) -> tuple[complex, ...]:
-    """Return eigenvalues of a complex symmetric unitary matrix.
+def real_symmetric_eigendecomposition(
+    matrix: Sequence[Sequence[float]],
+) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
+    """Return eigenvalues and eigenvector columns of a real symmetric matrix."""
+
+    size = len(matrix)
+    if size == 0 or any(len(row) != size for row in matrix):
+        raise ValueError("matrix must be nonempty and square")
+    if any(
+        abs(float(matrix[row][column]) - float(matrix[column][row])) > 1e-9
+        for row in range(size)
+        for column in range(size)
+    ):
+        raise ValueError("matrix must be symmetric")
+    return _real_jacobi_eigendecomposition(matrix)
+
+
+def symmetric_unitary_eigendecomposition(
+    matrix: Matrix,
+) -> tuple[tuple[complex, ...], tuple[tuple[float, ...], ...]]:
+    """Return eigenvalues and real eigenvector columns of a symmetric unitary.
 
     Writing ``M = A + iB`` gives real symmetric ``A`` and ``B``.  Unitarity
     plus symmetry implies that they commute, so a shared real orthogonal
@@ -396,4 +415,12 @@ def symmetric_unitary_eigenvalues(matrix: Matrix) -> tuple[complex, ...]:
         if abs(value) > 0:
             value /= abs(value)
         result.append(value)
-    return tuple(result)
+    eigenvectors = tuple(tuple(vector) for vector in column_list)
+    return tuple(result), eigenvectors
+
+
+def symmetric_unitary_eigenvalues(matrix: Matrix) -> tuple[complex, ...]:
+    """Return eigenvalues of a complex symmetric unitary matrix."""
+
+    values, _ = symmetric_unitary_eigendecomposition(matrix)
+    return values

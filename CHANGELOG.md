@@ -2,6 +2,38 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.3.0 - 2026-12-23
+
+### Added
+
+- Full KAK decomposition with SU(2) local-factor recovery, global phase, and
+  reconstruction checks, including degenerate Weyl-chamber boundaries.
+- SU(2), quaternion, and SO(3) conversion helpers.
+- General two-qubit Hamiltonian records with coupling tensors, static local
+  fields, and identity coefficients.
+- Coupling-tensor canonicalization into proper-rotation frames with
+  `a >= b >= abs(c)` coefficients.
+- Device-frame gate planning with rotated drive vectors, static-field
+  subtraction, surrounding local corrections, and simulation checks.
+- Routing configuration with decay penalties, extended-set lookahead, and
+  absorption scoring.
+- Degree-based initial mapping and bidirectional mirroring-SABRE refinement.
+- Deterministic benchmark harness with seeded random-pair, QFT-like, and
+  layered circuits over line, ring, and grid topologies.
+- KAK, device-frame, and benchmark-harness examples.
+
+### Changed
+
+- Non-absorbed routing SWAPs are now emitted explicitly in the routed gate
+  sequence.
+- Candidate routing SWAPs are restricted to edges incident to the front layer
+  when such candidates exist.
+
+### Notes
+
+- Numerical approximate synthesis, calibrated pulse execution, constrained
+  drive axes, and experimental benchmark claims remain future work.
+
 ## 0.2.0 - 2026-12-23
 
 ### Added

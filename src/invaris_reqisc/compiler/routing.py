@@ -1,14 +1,18 @@
 """SU(4)-aware qubit routing with SWAP absorption.
 
-The router follows the mirroring-SABRE idea at a deliberately bounded scope:
-it maintains a front layer of dependency-ready gates, scores candidate SWAPs
-by the topological distance of the front and following layers, and prefers a
-SWAP that can be absorbed into the last mapped gate on the same physical
-pair.  Absorption changes that gate's Weyl coordinate by the gate-mirroring
-transformation instead of adding a separate two-qubit operation.
+The router maintains a front layer of dependency-ready gates, restricts
+candidate SWAPs to edges incident to that layer, and scores them by front-
+and extended-layer topological distance with SABRE-style decay penalties for
+repeatedly swapped physical qubits.  A SWAP that can be absorbed into the
+last mapped gate on the same physical pair changes that gate's Weyl
+coordinate by the gate-mirroring transformation instead of adding a separate
+two-qubit operation; non-absorbed SWAPs are emitted explicitly in the routed
+gate sequence.  Bidirectional refinement alternates forward and reverse
+routing passes to improve the initial mapping.
 
-This is a deterministic greedy router, not a reproduction of the full SABRE
-lookahead, decay, and bidirectional-search machinery.
+This remains a deterministic heuristic router.  It does not claim optimal
+routing or reproduce every implementation detail of any particular SABRE
+codebase.
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ from typing import Any
 
 from invaris_reqisc.compiler.circuit import CanonicalGate
 from invaris_reqisc.gates.mirroring import mirror_weyl_coordinate
+from invaris_reqisc.gates.weyl import WeylCoordinate
 
 
 @dataclass(frozen=True)
@@ -29,6 +34,29 @@ class RoutingPlan:
     name: str
     coupling_constraints: tuple[str, ...]
     implemented: bool = False
+
+
+@dataclass(frozen=True)
+class RoutingConfig:
+    """Heuristic parameters for mirroring-SABRE routing."""
+
+    lookahead_weight: float = 0.5
+    extended_set_size: int = 20
+    decay_rate: float = 0.001
+    decay_reset_interval: int = 50
+    absorption_bonus: float = 0.25
+
+    def __post_init__(self) -> None:
+        if self.lookahead_weight < 0:
+            raise ValueError("lookahead_weight must be nonnegative")
+        if self.extended_set_size < 0:
+            raise ValueError("extended_set_size must be nonnegative")
+        if self.decay_rate < 0:
+            raise ValueError("decay_rate must be nonnegative")
+        if self.decay_reset_interval <= 0:
+            raise ValueError("decay_reset_interval must be positive")
+        if self.absorption_bonus < 0:
+            raise ValueError("absorption_bonus must be nonnegative")
 
 
 @dataclass(frozen=True)
@@ -135,6 +163,7 @@ def _heuristic_cost(
     topology: Topology,
     *,
     lookahead_weight: float,
+    extended_set_size: int = 20,
 ) -> float:
     if not front_indices:
         return 0.0
@@ -143,7 +172,12 @@ def _heuristic_cost(
         for index in front_indices
     ) / len(front_indices)
     front_set = set(front_indices)
-    following = [gate for index, gate in enumerate(gates) if index not in front_set][:20]
+    front_qubits = {qubit for index in front_indices for qubit in gates[index].qubits}
+    following_candidates = [gate for index, gate in enumerate(gates) if index not in front_set]
+    # Extended-set gates that depend on the front layer are considered first;
+    # remaining gates fill the set in program order.
+    following_candidates.sort(key=lambda gate: gate.pair.isdisjoint(front_qubits))
+    following = following_candidates[:extended_set_size]
     if not following:
         return front_cost
     following_cost = sum(
@@ -170,8 +204,9 @@ def mirroring_sabre_route(
     topology: Topology,
     *,
     initial_mapping: Mapping[int, int] | None = None,
-    lookahead_weight: float = 0.5,
+    lookahead_weight: float | None = None,
     max_swaps: int = 1000,
+    config: RoutingConfig | None = None,
 ) -> RoutingResult:
     """Route *gates* onto *topology* with greedy mirroring-SABRE scoring.
 
@@ -180,8 +215,9 @@ def mirroring_sabre_route(
     sorted order.  Executed gates in the result use physical qubit indices.
     """
 
-    if lookahead_weight < 0:
-        raise ValueError("lookahead_weight must be nonnegative")
+    routing_config = config or RoutingConfig()
+    if lookahead_weight is not None:
+        routing_config = replace(routing_config, lookahead_weight=lookahead_weight)
     if max_swaps < 0:
         raise ValueError("max_swaps must be nonnegative")
     logical_qubits = sorted({qubit for gate in gates for qubit in gate.qubits})
@@ -205,6 +241,7 @@ def mirroring_sabre_route(
     executed: list[CanonicalGate] = []
     inserted_swaps: list[tuple[int, int]] = []
     absorbed = 0
+    decay = {qubit: 1.0 for qubit in topology.qubits}
 
     while remaining:
         front_indices = _front_layer_indices(remaining)
@@ -233,13 +270,28 @@ def mirroring_sabre_route(
             front_indices,
             mapping,
             topology,
-            lookahead_weight=lookahead_weight,
+            lookahead_weight=routing_config.lookahead_weight,
+            extended_set_size=routing_config.extended_set_size,
         )
         inverse_mapping = {physical: logical for logical, physical in mapping.items()}
-        candidates: list[tuple[int, float, tuple[int, int], dict[int, int], int | None]] = []
-        for edge in topology.edges:
-            if edge[0] not in inverse_mapping or edge[1] not in inverse_mapping:
-                continue
+        front_physical = {
+            mapping[qubit] for index in front_indices for qubit in remaining[index].qubits
+        }
+        candidate_edges = [
+            edge
+            for edge in topology.edges
+            if edge[0] in inverse_mapping
+            and edge[1] in inverse_mapping
+            and (edge[0] in front_physical or edge[1] in front_physical)
+        ]
+        if not candidate_edges:
+            candidate_edges = [
+                edge
+                for edge in topology.edges
+                if edge[0] in inverse_mapping and edge[1] in inverse_mapping
+            ]
+        candidates: list[tuple[float, tuple[int, int], dict[int, int], int | None]] = []
+        for edge in candidate_edges:
             candidate_mapping = dict(mapping)
             left_logical = inverse_mapping[edge[0]]
             right_logical = inverse_mapping[edge[1]]
@@ -249,14 +301,17 @@ def mirroring_sabre_route(
                 front_indices,
                 candidate_mapping,
                 topology,
-                lookahead_weight=lookahead_weight,
+                lookahead_weight=routing_config.lookahead_weight,
+                extended_set_size=routing_config.extended_set_size,
             )
             absorbed_index = _last_mapped_gate_index(executed, edge)
             absorbable = absorbed_index is not None and cost < current_cost
+            score = max(decay[edge[0]], decay[edge[1]]) * cost
+            if absorbable:
+                score -= routing_config.absorption_bonus
             candidates.append(
                 (
-                    0 if absorbable else 1,
-                    cost,
+                    score,
                     edge,
                     candidate_mapping,
                     absorbed_index if absorbable else None,
@@ -264,9 +319,11 @@ def mirroring_sabre_route(
             )
         if not candidates:
             raise ArithmeticError("no routable SWAP candidate is available")
-        _, _, edge, mapping, absorbed_index = min(
-            candidates, key=lambda item: (item[0], item[1], item[2])
-        )
+        _, edge, mapping, absorbed_index = min(candidates, key=lambda item: (item[0], item[1]))
+        decay[edge[0]] += routing_config.decay_rate
+        decay[edge[1]] += routing_config.decay_rate
+        if (len(inserted_swaps) + 1) % routing_config.decay_reset_interval == 0:
+            decay = {qubit: 1.0 for qubit in topology.qubits}
         inserted_swaps.append(edge)
         if absorbed_index is not None:
             previous = executed[absorbed_index]
@@ -280,6 +337,19 @@ def mirroring_sabre_route(
                 metadata=metadata,
             )
             absorbed += 1
+        else:
+            executed.append(
+                CanonicalGate(
+                    name="swap",
+                    qubits=edge,
+                    coordinate=WeylCoordinate(
+                        0.7853981633974483,
+                        0.7853981633974483,
+                        0.7853981633974483,
+                    ),
+                    metadata={"inserted_swap": True},
+                )
+            )
 
     return RoutingResult(
         gates=tuple(executed),
@@ -288,3 +358,121 @@ def mirroring_sabre_route(
         inserted_swaps=tuple(inserted_swaps),
         absorbed_swap_count=absorbed,
     )
+
+
+def degree_based_initial_mapping(
+    gates: Sequence[CanonicalGate],
+    topology: Topology,
+) -> dict[int, int]:
+    """Assign logical qubits to physical qubits by interaction degree.
+
+    The most-connected logical qubit is placed on the most-connected physical
+    qubit.  Remaining logical qubits are placed greedily next to their
+    already-placed interaction partners when possible, preferring physical
+    qubits with larger degree.  The result is deterministic and is intended
+    as one candidate start for bidirectional refinement, not as an optimal
+    mapping claim.
+    """
+
+    logical_qubits = sorted({qubit for gate in gates for qubit in gate.qubits})
+    if len(logical_qubits) > len(topology.qubits):
+        raise ValueError("topology has fewer physical qubits than the circuit requires")
+    interaction_weight: dict[tuple[int, int], int] = {}
+    logical_degree = {qubit: 0 for qubit in logical_qubits}
+    for gate in gates:
+        left, right = gate.qubits
+        key = (min(left, right), max(left, right))
+        interaction_weight[key] = interaction_weight.get(key, 0) + 1
+        logical_degree[left] += 1
+        logical_degree[right] += 1
+    physical_degree = {qubit: len(topology.neighbors(qubit)) for qubit in topology.qubits}
+
+    mapping: dict[int, int] = {}
+    remaining_logical = set(logical_qubits)
+    remaining_physical = set(topology.qubits)
+    while remaining_logical:
+        logical = max(
+            remaining_logical,
+            key=lambda qubit: (
+                sum(
+                    interaction_weight.get((min(qubit, placed), max(qubit, placed)), 0)
+                    for placed in mapping
+                ),
+                logical_degree[qubit],
+                -qubit,
+            ),
+        )
+
+        def physical_score(physical: int, logical: int = logical) -> tuple[float, int, int]:
+            adjacency_reward = 0.0
+            for placed_logical, placed_physical in mapping.items():
+                weight = interaction_weight.get(
+                    (min(logical, placed_logical), max(logical, placed_logical)), 0
+                )
+                if weight:
+                    adjacency_reward += weight / topology.distance(physical, placed_physical)
+            return (adjacency_reward, physical_degree[physical], -physical)
+
+        physical = max(remaining_physical, key=physical_score)
+        mapping[logical] = physical
+        remaining_logical.remove(logical)
+        remaining_physical.remove(physical)
+    return mapping
+
+
+def bidirectional_mirroring_sabre_route(
+    gates: Sequence[CanonicalGate],
+    topology: Topology,
+    *,
+    initial_mapping: Mapping[int, int] | None = None,
+    iterations: int = 3,
+    max_swaps: int = 1000,
+    config: RoutingConfig | None = None,
+    try_degree_mapping: bool = True,
+) -> RoutingResult:
+    """Route with forward/reverse initial-mapping refinement.
+
+    Each refinement round routes the circuit forward, routes the reversed
+    circuit from the resulting final mapping, and uses the reverse pass final
+    mapping as the next forward initial mapping.  The best forward result by
+    non-absorbed SWAP overhead, then total inserted SWAPs, is returned.
+    """
+
+    if iterations <= 0:
+        raise ValueError("iterations must be positive")
+    starts: list[Mapping[int, int] | None] = [initial_mapping]
+    if try_degree_mapping and gates:
+        degree_mapping = degree_based_initial_mapping(gates, topology)
+        if initial_mapping is None or dict(initial_mapping) != degree_mapping:
+            starts.append(degree_mapping)
+
+    best: RoutingResult | None = None
+    reversed_gates = tuple(reversed(gates))
+    for start in starts:
+        mapping: Mapping[int, int] | None = start
+        for _ in range(iterations):
+            forward = mirroring_sabre_route(
+                gates,
+                topology,
+                initial_mapping=mapping,
+                max_swaps=max_swaps,
+                config=config,
+            )
+            if best is None or (forward.swap_overhead, len(forward.inserted_swaps)) < (
+                best.swap_overhead,
+                len(best.inserted_swaps),
+            ):
+                best = forward
+            reverse = mirroring_sabre_route(
+                reversed_gates,
+                topology,
+                initial_mapping=forward.final_mapping,
+                max_swaps=max_swaps,
+                config=config,
+            )
+            if reverse.final_mapping == forward.initial_mapping:
+                break
+            mapping = reverse.final_mapping
+    if best is None:  # pragma: no cover - starts is never empty
+        raise ArithmeticError("bidirectional routing produced no result")
+    return best

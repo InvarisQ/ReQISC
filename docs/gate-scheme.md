@@ -24,7 +24,11 @@ the resulting Weyl coordinate and compare it with the execution coordinate.
 
 ## Scope limits
 
-Plans are expressed in the canonical coupling frame. Transforming a physical
-device Hamiltonian into that frame, recovering surrounding one-qubit
-corrections, and calibrating pulse parameters on hardware remain planned
-work. Model durations are not measured device performance.
+Canonical-frame plans can be lifted to a general device Hamiltonian through
+coupling-tensor canonicalization. The device-frame solver rotates local
+drive vectors into the device frame, subtracts static local fields from the
+applied drives, and returns surrounding SU(2) corrections for an arbitrary
+target unitary. It assumes arbitrary local drive vectors are available.
+Calibrating pulse parameters on hardware, constrained drive axes, leakage,
+crosstalk, and pulse distortion remain outside the model. Model durations are
+not measured device performance.
