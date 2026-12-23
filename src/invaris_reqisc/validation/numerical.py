@@ -6,7 +6,7 @@ import math
 from numbers import Real
 
 
-def ensure_finite_real(value: Real, name: str) -> float:
+def ensure_finite_real(value: float, name: str) -> float:
     """Return *value* as a float if it is a finite real number.
 
     Booleans are rejected even though they are subclasses of ``int`` because
@@ -21,7 +21,7 @@ def ensure_finite_real(value: Real, name: str) -> float:
     return converted
 
 
-def ensure_nonnegative_float(value: Real, name: str) -> float:
+def ensure_nonnegative_float(value: float, name: str) -> float:
     """Return *value* as a nonnegative finite float."""
 
     converted = ensure_finite_real(value, name)

@@ -1,17 +1,17 @@
- Invaris Quantum ReQISC
+# Invaris Quantum ReQISC
 
 Invaris Quantum ReQISC is an open-source research-software workbench for building, testing, and benchmarking reconfigurable quantum instruction-set components across hardware-aware compiler and control workflows.
 
 http://qisc.invarisquantum.com
 http://invarisquantum.com
 
-> Replace `OWNER` after the public repository is created. The badges point only to workflows included in this repository.
-
 ## What this project is
 
-This repository is an early-stage research-software scaffold. It provides typed primitives, package structure, documentation, examples, tests, and contribution pathways for implementing and evaluating reconfigurable quantum instruction-set workflows. It does not yet provide a production compiler, pulse-level control stack, calibrated hardware backend, or validated performance claims.
+This repository is an early-stage research-software workbench. It implements tested mathematical, gate-scheme, and compiler-analysis components for reconfigurable quantum instruction-set workflows. It does not yet provide a production compiler, calibrated hardware backend, or validated performance claims.
 
-The project focuses on the implementation layer around reconfigurable quantum instruction-set components: mathematical representations, hardware profiles, compiler-pass interfaces, benchmark manifests, and reproducibility conventions. It is designed to let contributors add carefully reviewed algorithms without forcing heavyweight quantum SDK dependencies into the core package.
+The project focuses on the implementation layer around reconfigurable quantum instruction-set components: canonical SU(4) representations, optimal-time gate-scheme planning, compiler analysis, routing, benchmark manifests, and reproducibility conventions. It is designed to let contributors add carefully reviewed algorithms without forcing heavyweight quantum SDK dependencies into the core package.
+
+The research basis is Yang et al., *Reconfigurable Quantum Instruction Set Computers for High Performance Attainable on Hardware* ([arXiv:2511.06746](https://arxiv.org/abs/2511.06746)). See [docs/references.md](docs/references.md) for the citation and for the boundary between implemented components and planned work.
 
 ## Why this project exists
 
@@ -20,23 +20,24 @@ Quantum compiler research often crosses several boundaries at once: abstract two
 Invaris Quantum ReQISC exists to make that separation explicit. The repository distinguishes between:
 
 - mathematical primitives that can be validated locally;
-- compiler and workflow interfaces that define extension points;
+- compiler transformations and analyses with explicit scope limits;
 - benchmark records that separate manifests from claims;
 - documentation and governance that keep scope, evidence, and contribution review visible.
 
 ## Current implementation status
 
-The current version is a credible foundation, not a completed quantum compiler. It includes:
+The current version is a tested research-software core, not a completed quantum compiler. It includes:
 
-- finite-value validation helpers;
-- `WeylCoordinate` and `SU4GateRecord` dataclasses;
-- `CouplingHamiltonian` and `HardwareProfile` dataclasses;
-- gate-mirroring utilities for near-identity coordinate scaffolding;
-- a pass-oriented compiler pipeline interface;
-- benchmark metric records and manifest loading;
-- runnable examples;
-- tests for the implemented primitives and scaffolds;
-- documentation, governance files, issue templates, CI workflows, and a Netlify-ready website layer.
+- Weyl-chamber validation and canonicalization;
+- canonical SU(4) gate matrices and Weyl-coordinate extraction from arbitrary two-qubit unitaries;
+- exact gate mirroring for near-identity coordinates, with logical-SWAP absorption metadata;
+- coupling-Hamiltonian normal forms and optimal-time gate-scheme planning across the no-detuning and equal-amplitude execution modes;
+- simulation of a solved gate scheme back to its execution coordinate;
+- same-pair SU(4) fusion, three-qubit partitioning, compactness scoring, and resource-bound accounting;
+- repeated three-qubit pattern extraction for template-synthesis accounting;
+- greedy SU(4)-aware routing with last-mapped SWAP absorption;
+- circuit-derived count, depth, distinct-coordinate, and model-duration metrics;
+- benchmark manifest loading, runnable examples, documentation, governance files, issue templates, CI workflows, and a Netlify-ready website layer.
 
 ## What is currently implemented
 
@@ -53,33 +54,58 @@ mirrored = mirrored_gate_record(gate, threshold=0.05)
 print(mirrored.as_dict())
 ```
 
-The compiler pipeline is intentionally structured around explicit passes:
+Solve an optimal-time gate scheme under XY coupling:
 
 ```python
+import math
+
+from invaris_reqisc.gates import WeylCoordinate
+from invaris_reqisc.hardware import CouplingHamiltonian, solve_gate_scheme
+
+plan = solve_gate_scheme(
+    WeylCoordinate(math.pi / 4, 0.0, 0.0),
+    CouplingHamiltonian.xy(1.0),
+)
+print(plan.subscheme, plan.duration, plan.drive_amplitudes)
+```
+
+The compiler pipeline applies template analysis, hierarchical fusion and partitioning, and routing to a canonical-gate circuit:
+
+```python
+import math
+
 from invaris_reqisc.compiler import (
+    CanonicalGate,
     HierarchicalSynthesisPass,
     Pipeline,
     ProgramAwareTemplatePass,
     SU4AwareRoutingPass,
+    Topology,
 )
+from invaris_reqisc.gates import WeylCoordinate
 
+coord = WeylCoordinate(math.pi / 4, 0.0, 0.0)
+gates = (
+    CanonicalGate("first", (1, 2), coord),
+    CanonicalGate("second", (0, 2), coord),
+)
 pipeline = Pipeline([
     ProgramAwareTemplatePass(),
     HierarchicalSynthesisPass(),
     SU4AwareRoutingPass(),
 ])
-
-result = pipeline.run({"program": "example", "two_qubit_blocks": 2})
-print(result.as_dict())
+result = pipeline.run({"gates": gates, "topology": Topology([(0, 1), (1, 2)])})
+print(result.final_state["routing_result"]["absorbed_swap_count"])
 ```
 
-## What is intentionally scaffolded
+## What remains planned
 
-The following areas are intentionally not represented as complete algorithms yet:
+The following areas are not represented as complete:
 
-- full KAK decomposition and canonical SU(4) solving;
-- pulse-level calibration and hardware-control execution;
-- full routing, mapping, and gate-scheduling optimization;
+- recovery of the local one-qubit KAK factors surrounding a canonical gate;
+- numerical approximate synthesis of three-qubit blocks;
+- device-specific pulse calibration and hardware-control execution;
+- the full SABRE lookahead, decay, and bidirectional-search machinery;
 - validated comparisons against established compilers;
 - backend adapters for Qiskit, BQSKit, TKET, Braket, CUDA-Q, or vendor systems;
 - experimental benchmark claims.
@@ -119,6 +145,7 @@ python examples/su4_gate_record.py
 python examples/gate_mirroring_demo.py
 python examples/compiler_pipeline_demo.py
 python examples/benchmark_stub.py
+python examples/gate_scheme_demo.py
 ```
 
 ## Repository structure
@@ -127,7 +154,7 @@ python examples/benchmark_stub.py
 src/invaris_reqisc/       Python package
   gates/                  SU(4), Weyl-coordinate, canonical, and mirroring primitives
   hardware/               Coupling Hamiltonian and hardware profile abstractions
-  compiler/               Pass interface, pipeline, synthesis, template, and routing scaffolds
+  compiler/               Circuit records, passes, synthesis analysis, templates, and routing
   benchmarks/             Manifest loading, metrics, and report records
   io/                     OpenQASM and JSON-schema placeholders
   validation/             Numerical and invariant validation helpers
@@ -142,8 +169,8 @@ website/                  Static public website/documentation home for Netlify
 
 The repository is separated into four layers:
 
-1. **Mathematical primitives.** Typed coordinates, gate records, coupling records, and validation rules.
-2. **Compiler/workflow scaffolding.** Pass interfaces, pipeline composition, structured pass notes, and future synthesis/routing extension points.
+1. **Mathematical primitives.** Weyl coordinates, canonical matrices, coordinate extraction, mirroring, and validation rules.
+2. **Gate-scheme and compiler layer.** Optimal-time control planning, circuit fusion and partitioning, template accounting, and SU(4)-aware routing.
 3. **Benchmark and evidence layer.** Metrics, manifests, reproducibility fields, report records, and examples that avoid fabricated results.
 4. **Governance/documentation layer.** Contribution processes, review rules, project scope, conduct, security reporting, and roadmap management.
 
@@ -203,7 +230,7 @@ The project uses documented maintainer responsibilities, proposal review, resear
 
 ## Citation
 
-Use [CITATION.cff](CITATION.cff) to cite the project software. Do not cite this repository as a substitute for citing external research papers, datasets, or tools used in downstream work.
+Use [CITATION.cff](CITATION.cff) to cite the project software. Cite Yang et al. separately for the underlying ReQISC research; see [docs/references.md](docs/references.md). Do not cite this repository as a substitute for citing external research papers, datasets, or tools used in downstream work.
 
 ## License
 

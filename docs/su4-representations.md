@@ -1,11 +1,24 @@
 # SU(4) Representations
 
-The package stores `SU4GateRecord` objects that connect a gate name, a Weyl-coordinate abstraction, and metadata.
+The package represents a two-qubit operation by its canonical Weyl coordinate
+`(x, y, z)`, using the convention
+`Can(x, y, z) = exp(-i(x XX + y YY + z ZZ))`.
 
-## Why coordinate abstractions are useful
+## Implemented operations
 
-Coordinate records make it possible to discuss two-qubit operation families, mirroring scaffolds, compiler-pass interfaces, and benchmark metrics without forcing every example to include a matrix decomposition.
+- Weyl-chamber membership checks, including the `z >= 0` condition on the
+  `x = pi/4` face.
+- Canonicalization of equivalent coordinates under permutation, `pi/2`
+  shifts, and even sign changes.
+- Construction of the canonical-gate matrix.
+- Extraction of the Weyl coordinate from an arbitrary 4x4 two-qubit unitary
+  through the magic-basis invariant.
+- Local-equivalence comparison by extracted coordinate.
+- Named coordinates for identity, CNOT/CZ, iSWAP, square-root iSWAP, SWAP,
+  square-root SWAP, and the B gate.
 
 ## Limitations
 
-The current package does not compute SU(4) matrix decompositions, canonicalize arbitrary unitaries, or verify equivalence classes beyond simple validation helpers.
+Coordinate extraction does not recover the surrounding local one-qubit KAK
+factors. A complete decomposition that returns those factors, with stable
+handling of degenerate chamber boundaries, remains planned work.

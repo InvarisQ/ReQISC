@@ -18,6 +18,7 @@ examples:
 	python examples/gate_mirroring_demo.py
 	python examples/compiler_pipeline_demo.py
 	python examples/benchmark_stub.py
+	python examples/gate_scheme_demo.py
 
 build:
 	python -m build

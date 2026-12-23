@@ -6,11 +6,11 @@ Invaris Quantum ReQISC
 
 ## Project link
 
-Repository placeholder: `https://github.com/OWNER/invaris-quantum-reqisc`
+Repository: `https://github.com/InvarisQ/ReQISC`
 
 ## Public website
 
-Website placeholder: `https://invaris-quantum-reqisc.netlify.app`
+Website: `http://qisc.invarisquantum.com`
 
 ## License
 
@@ -22,11 +22,11 @@ Invaris Quantum ReQISC provides an open, reproducibility-first software foundati
 
 ## Open-source purpose
 
-The project turns research architecture into an implementation scaffold: typed primitives, compiler-pass interfaces, hardware-profile records, benchmark manifests, examples, tests, and governance. The goal is to make future research contributions easier to review, reproduce, and extend.
+The project turns research architecture into tested software components: canonical SU(4) primitives, gate-scheme planning, compiler analysis and routing, hardware-profile records, benchmark manifests, examples, tests, and governance. The goal is to make future research contributions easier to review, reproduce, and extend.
 
 ## Technical scope
 
-The project currently includes mathematical primitives, hardware profile abstractions, compiler workflow scaffolding, benchmark metric records, documentation, issue templates, and CI workflows. It does not claim production compiler or hardware-backend maturity.
+The project currently includes mathematical primitives, optimal-time gate-scheme planning, compiler analysis and routing, benchmark metric records, documentation, issue templates, and CI workflows. It does not claim production compiler or hardware-backend maturity.
 
 ## Contributor model
 
@@ -38,7 +38,7 @@ Netlify will host the public documentation, project pages, contribution guides, 
 
 ## Current project status
 
-The project is an early-stage scaffold with runnable examples and tests.
+The project is an early-stage research-software core with runnable examples and tests.
 
 ## Near-term milestones
 
